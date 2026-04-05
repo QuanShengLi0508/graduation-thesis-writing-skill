@@ -1,4 +1,4 @@
-# Graduation Thesis LaTeX Skill
+# Graduation Thesis Writing Skill
 
 这是一个面向 Codex / Codex CLI 的毕业论文写作 skill 仓库。
 
