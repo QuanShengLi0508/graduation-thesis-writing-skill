@@ -1,0 +1,4 @@
+interface:
+  display_name: "Graduation Thesis LaTeX Writer"
+  short_description: "毕业论文 LaTeX 整本生成、三级标题搭框架、原生绘图与真实引文约束"
+  default_prompt: "请使用 $graduation-thesis-latex-writer 先搭好一级二级三级标题，再按我的材料、写作样本和学校模板生成整本 LaTeX 论文。能自己用 LaTeX 画的示意图、流程图和结构图直接补代码，不能画的图留图题和占位；参考文献和图源必须真实可查。"
