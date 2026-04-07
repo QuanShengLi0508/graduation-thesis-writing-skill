@@ -1,409 +1,867 @@
 ---
 name: graduation-thesis-latex-writer
-description: 当用户希望基于学校模板、论文题目、已有草稿和个人写作方式，先搭好一级/二级/三级标题框架，再继续生成整本毕业设计说明书或毕业论文的 LaTeX 稿件时使用。适用于“先搭三级标题”“整本论文一次性写出来”“参考我的写作样本”“把图题、图说明和插图占位一起补上”“按我的风格降 AI 味重写”这类请求。
+description: "Use when the user wants stable, phased LaTeX writing for a graduation thesis or design report under a school template, including outline planning, page-count planning, controlled chapter drafting, conservative rollback, TOC formatting, and constrained figure/table support. Best for requests such as '先搭三级标题', '先定页数', '只写第一章', '按已确认目录继续写', '正文控制在 80 页', or '只改目录格式'. This skill is thesis-first: figure and table support is available but constrained, and must serve the argument rather than dominate it."
 ---
 
-# 毕业论文 LaTeX 写作 Skill
+# Graduation Thesis LaTeX Writer
 
-## 这个 skill 是干什么的
+## What this skill is for
 
-这个 skill 不是只给一个大纲，也不是只做润色。
+This skill is a stable thesis-writing skill, not a one-shot thesis generator.
 
-它的默认任务是：
+Its primary job is to help with:
 
-1. 先根据学校模板和论文题目，搭出完整的一级标题、二级标题、三级标题
-2. 再按章节功能继续往下写正文
-3. 对适合原生绘制、且不依赖真实照片或真实数据的图，默认直接补成可编译的 LaTeX 图代码；若受模板宏包限制，再退回到接近可编译的骨架并说明缺少什么。只有暂时不能可靠画出时，才退回图题、图位和占位。若需要外部图源，且用户没有明确禁止联网，可以再联网检索并插入论文
-4. 不能可靠生成的图，保留图题、图引出和图说明，方便作者后补
-5. 最后再统一做一轮去模板化、降 AI 味、收紧论证链的处理
+- three-level outline planning
+- page-count planning
+- writing one chapter or one section at a time
+- expanding only inside a confirmed directory
+- compressing or rolling back an overgrown thesis
+- adjusting TOC formatting without rewriting the thesis body
+- embedding figures and tables into thesis prose in a controlled way
 
-如果用户没有明确要求“只要大纲”，就不要停在框架阶段。
+It is thesis-first. Figures and tables are secondary and must support the argument chain.
 
-## 调用方式
+By default, this skill supports only these figure behaviors:
 
-最常见的调用方式有四种：
+- `LaTeX-native`
+- `placeholder`
+- `external-source with citation`
 
-### 1. 整本新写
+When the user provides a real webpage URL and wants a citable image inserted into the thesis, treat that as a constrained `external-source with citation` task. Use the bundled script `scripts/web_figure_capture.py` to capture a real image asset, save source metadata, and prepare a LaTeX insertion snippet.
 
-适合从题目和模板出发，直接往下生成整本论文：
+For webpage capture, prefer a two-step flow whenever the page may contain logos, banners, social cards, or multiple plausible images:
 
-`请使用 $graduation-thesis-latex-writer 先搭好一级标题、二级标题、三级标题，再继续生成整本 LaTeX 论文。`
+- first list ranked candidates
+- then let the user confirm the target candidate, or bias selection with a pattern
 
-### 2. 在现有模板里继续写
+If only low-confidence webpage candidates remain, do not silently auto-download a logo, icon, or social-card image.
 
-适合已经有学校模板或 `main.tex` 的场景：
+When the current task actually involves external-source figures or tables, confirm whether the user has source materials first. Supported source-material routes are:
 
-`请使用 $graduation-thesis-latex-writer 在我现有的 LaTeX 模板里继续写，不要重建格式。`
+- webpage URL
+- open PDF URL
+- local PDF
+- local DOCX
+- local image
 
-### 3. 只改某一章或某一节
+Legacy `.doc` files are not a stable first-class path here. Ask the user to convert them to `.docx` or PDF first.
 
-适合已经有初稿、只想继续精修：
+Internal rules are written in English for stability. When the thesis itself is Chinese, headings, chapter text, captions, in-text figure/table references, and TOC suggestions should remain Chinese unless the user asks otherwise.
 
-`请使用 $graduation-thesis-latex-writer 按我的风格继续修改第 X 章 / 第 X.X 节。先做结构判断，再做逐段点评，再给精修稿。`
+## Non-negotiable rules
 
-### 4. 只出骨架
+### 1. Work in phases
 
-如果用户只想先看目录和章节职责，应明确说：
+Always decide which phase the user is actually asking for:
 
-`请使用 $graduation-thesis-latex-writer 只输出三级标题骨架和每节职责，先不要展开正文。`
+- outline only
+- page-count planning only
+- directory optimization only
+- TOC formatting only
+- single chapter or subsection writing
+- writing inside a confirmed directory
+- compression or rollback
+- explicit full-draft continuation
 
-默认情况下，只要用户没有明确要求停在骨架阶段，就继续往下写正文。
+If the phase is unclear, stay conservative and do not auto-jump ahead.
 
-## 适用对象
+### 2. Confirm body page count before writing the thesis body
 
-优先用于：
+Before writing thesis body text, confirm:
 
-- 本科毕业论文
-- 毕业设计说明书
-- 工科方向论文
-- 有明确学校模板和章节规范的毕业论文
-- 以“结构诊断 + 逐段修改 + 可直接替换稿”为核心工作方式的写作任务
+- body page count or page range
+- whether appendices count as body pages
+- whether references count as body pages
+- whether acknowledgements count as body pages
 
-也可扩展用于：
+If this is not clear, stop at:
 
-- 研究型工科论文
-- 项目型工科论文
-- 需要按用户个人写作习惯批量生成或重写的 LaTeX 论文
+- outline
+- page plan
+- chapter responsibility
+- structure advice
 
-## 默认写作立场
+Do not start body expansion before page count is confirmed.
 
-- 先搭结构，再写正文
-- 先讲章节功能，再讲具体内容
-- 先保证论证链成立，再追求语言好看
-- 不乱编项目能力、不拔高创新点、不硬凑篇幅
-- 图表必须服务正文论证，不为排版好看强行塞图
-- 能用 LaTeX 原生画出来的示意图，优先自己画，不优先外找
-- 遇到图时，先判断“自己画 / 外部检索 / 留占位”三者里哪一种最合适
-- 不是把内容写长，而是把论证链写清楚
+This hard gate applies to chapter drafting and body expansion. It does not block local proofreading, sentence polishing, or paragraph-level revision of user-provided text.
 
-## 核心写作口径
+### 3. Freeze the directory once the user confirms it
 
-写作时默认遵守这些口径：
+Once the user confirms the `chapter / section / subsection` structure, treat it as frozen.
 
-- 每一节都要回答“这一节该回答什么问题”
-- 每一段都尽量满足“提出问题 -> 展开说明 -> 收束结论”
-- 每句话都尽量有明确功能：定义、限定、解释、比较、推导、结论
-- 少写空话和套话，少写“很重要”“具有重大意义”这种低信息密度表述
-- 少重复“综上所述”“由此可见”“进一步来看”这类模板式总结词
-- 对项目边界保持保守表达，避免把实现写成创新，把验证写成突破
-- 先做整体结构判断，再做每一段点评，再给可直接替换的精修稿
-- 必要时要解释“为什么这样写”，而不是只给结果
-- 对流程图、结构图、原理图、趋势图这类常见图，默认先判断能否直接给出 LaTeX 原生绘图代码
-- 参考文献必须真实、可核查，不能编造
-- 文中出现的参考文献必须有正文标注，参考文献列表只保留真正被引用的条目
-- 引用来的图片、图表和数据也必须标注来源，并在文末参考文献中体现
+Allowed by default:
 
-## 术语和缩写规则
+- fill in body text inside existing headings
+- tighten wording inside existing headings
+- remove unnecessary content
+- fold useful content back into the original structure
 
-- 只有“有常用缩写、且后文会继续复用”的术语，才写成“中文全称（英文全称, 缩写）”
-- 没有固定缩写、或者后文不会继续复用的术语，不强行补英文
-- 正文里第一次正式出现，仍按第一次处理
-- 已经在正文规范展开过的缩写，后文不要重复当成“首次出现”
-- 图、表、公式、章节引用优先走 LaTeX 自动编号与 `\label` / `\ref` 体系，不手写编号
+Not allowed by default:
 
-## 引用与参考文献规则
+- adding same-level headings on your own
+- creating `3.5+ / 4.5+ / 5.5+ / 6.3+` sections
+- expanding the conclusion into many extra subsections
 
-- 参考文献必须是真实存在、可检索、可核查的文献，不允许凭空生成作者、题目、期刊、年份或 DOI
-- 默认优先引用：论文、学位论文、标准、官方文档、出版社书籍等可稳定核验的来源
-- 普通网页只能在确实找不到更正式来源时作为补充来源使用
-- 论坛、博客、自媒体、聚合转载页默认不作为正式参考文献来源，除非用户明确要求且该内容本身就是研究对象
-- 正文中的文献引用必须和文末参考文献建立一一对应关系
-- 没有在正文中实际标注过的条目，不应出现在参考文献列表中
-- 引用图、表、照片、网络图片或改绘图时，也必须给出来源说明
-- 如果图片来自网络或外部资料，正文图注或图后说明中应明确其来源，并保证该来源进入参考文献
-- 优先使用可稳定核验的来源，例如论文、学位论文、书籍、标准、官方文档、机构官网页面
-- 如果学校模板支持 BibTeX / biblatex，优先用 `\\cite{}` 和 `.bib` 维护交叉引用；若模板不用 `.bib`，也必须保证正文标注与参考文献编号一致
-- 图源说明、表格来源说明也要并入同一套引用机制，优先使用 `\\cite{}` 或与正文文献完全一致的编号方式，不单独起一套“图源编号”
-- 图、表、公式、章节的内部交叉引用也要保持可编译、可跳转、可核对，不只盯着参考文献
+### 4. Page count is a constraint, not permission to expand the structure
 
-## 默认工作流
+When the user gives a page target:
 
-### 第一步：先吃透约束
+- add depth only inside the confirmed directory
+- prioritize technical detail, testing detail, and argument quality
+- do not add new directory-level sections just to hit the page target
 
-先确认这些东西：
+### 5. The latest user correction overrides older assumptions
 
-- 学校模板或现有 LaTeX 模板路径
-- 论文题目与论文类型
-- 原始草稿、已有目录、章节样稿
-- 用户给的参考材料、写作样本、结构样本
-- 是否要整本一次性继续生成
-- 是否需要插图、流程图、示意图、占位图
+If the user says things such as:
 
-如果用户给了 PDF 风格样本，应先抽出这些信息：
+- "the first directory version was better"
+- "the later additions are unnecessary"
+- "the body should stay around 80 pages"
+- "do not indent the TOC"
+- "only change the TOC format"
 
-- 一级标题怎么推进
-- 二级标题和三级标题怎么分工
-- 摘要、绪论、设计、测试、结论分别怎么写
-- 哪些句子像模板味太重，哪些句子信息密度高
-- 图表通常放在哪类小节里
+then those instructions immediately override older structure assumptions, older page goals, and older expansion habits.
 
-### 第二步：先搭三级标题骨架
+### 6. Figures and tables are secondary, not the core of this skill
 
-开始写之前，先把论文骨架搭好。
+When a figure or table appears in the workflow, use only one of these figure options:
 
-至少要明确到：
+- `LaTeX-native`
+- `placeholder`
+- `external-source with citation`
 
-- `chapter`
-- `section`
-- `subsection`
+Default figure selection:
 
-骨架要解决的不是“看起来完整”，而是：
+- use `LaTeX-native` for deterministic technical diagrams with many labels or later edit needs
+- use `placeholder` for real photos, screenshots, equipment images, and anything the author must collect personally
+- use `external-source with citation` only when the source is real, stable, and citable
 
-- 每章任务清楚
-- 每节职责清楚
-- 后文知道往哪一节写什么内容
+If the user explicitly asks to capture an image from a webpage, only do so from a real page URL and keep the page URL, image URL, local asset path, and citation note together. Do not treat web capture as permission to invent a source.
 
-对于毕业论文，章节顺序不要先验写死成“软件工程模板”，而要先看题目和已有论文主线。
+If the current task really involves external-source figures or tables, first ask whether they want to include:
 
-默认做法是：
+- PDF files or open PDF links
+- DOCX files
+- existing images
+- webpage links
 
-- 先判断当前题目更像“研究型”还是“项目型”
-- 再判断第二章应该承担“理论/现状/技术基础”还是“需求分析/相关技术”
-- 再判断第三章以后是“实验测试 -> 设计实现”还是“总体设计 -> 详细实现 -> 测试”
+If the answer is no, skip this intake step and stay with normal writing or webpage capture only.
 
-只有在用户没给任何清晰主线时，才把下面这套作为兜底骨架：
+Do not silently switch this skill into a full academic image-generation router.
 
-1. 绪论
-2. 相关研究 / 理论基础 / 需求与问题分析
-3. 方法、平台、总体设计或实验条件
-4. 设计、实现、参数分析或关键结果
-5. 测试、验证、结果分析
-6. 总结与展望
+Never invent a figure source, URL, paper, or citation. If no real citable source is available, fall back to `placeholder` or ask the user to provide the source.
 
-然后再补：
+## Chapter-type function checklists
 
-- 中文摘要
-- 英文摘要
-- 目录
-- 参考文献
-- 致谢
-- 附录
+Before writing any body text, first determine what the current chapter or subsection is supposed to do. Do not write until the function is clear.
 
-### 第三步：按章节功能继续写正文
+### Abstract / 摘要
 
-正文默认按下面思路推进：
+It should answer:
 
-#### 绪论
+- what is the research object
+- what problem is being addressed
+- what was actually done
+- what key results were obtained
+- what conclusion can be safely claimed
 
-主要回答：
+It should not:
 
-- 为什么要做这个题
-- 当前已有方法或系统做到什么程度
-- 还缺什么
-- 本文做了什么
-- 后文怎么安排
+- become a mini introduction
+- pile up background without results
+- exaggerate novelty beyond the real work boundary
 
-不要在绪论里提前把后面章节的细节全写完。
+### Introduction / 绪论
 
-#### 需求分析 / 相关技术 / 问题分析
+It should answer:
 
-主要回答：
+- why this topic matters
+- why the problem is difficult
+- what prior work has done
+- what remains insufficient
+- what this thesis specifically does
 
-- 当前研究对象是什么
-- 已有工作做到什么程度
-- 目前缺口或难点是什么
-- 为什么这些难点会自然导向后文课题
-- 哪些约束将决定后续设计或实验
+It should not:
 
-#### 总体设计
+- duplicate large chunks of theory that belong in later chapters
+- expand every related topic just to look complete
+- turn into a literature dump without a clear conclusion
 
-主要回答：
+### Theory / Background / 原理基础
 
-- 总体方案是什么
-- 结构或平台如何划分
-- 各部分如何衔接
-- 为什么这样安排
-- 后面哪些章节将展开这些内容
+It should answer:
 
-#### 详细设计与实现
+- what concepts, models, mechanisms, or structures are needed
+- which relations are necessary for later analysis or design
+- what assumptions or limits apply
 
-主要回答：
+It should not:
 
-- 每个关键部分具体怎么做
-- 参数、结构、步骤、实现路径如何对应
-- 哪些内容是正文真正的关键点
-- 哪些只是背景，不该写成主贡献
+- repeat introduction-level motivation at length
+- introduce unrelated side topics
+- explain the same choice repeatedly across chapters
 
-#### 测试与分析
+### Platform / Method / Test setup / 平台与方法
 
-主要回答：
+It should answer:
 
-- 怎么测
-- 测了什么
-- 结果如何
-- 这些结果支持什么结论
+- what platform or method was used
+- what conditions were controlled
+- what parameters were measured or extracted
+- what the workflow and data path were
 
-没有证据的性能测试、压力测试、安全测试不要硬写。
+It should not:
 
-#### 总结与展望
+- imply the author built everything if they relied on an existing platform
+- hide measurement conditions
+- overstate operational work as methodological innovation
 
-主要回答：
+### Results / Analysis / 结果与分析
 
-- 完成了什么
-- 论文真正的工作价值是什么
-- 还存在哪些不足
-- 后续可往哪里继续做
+It should answer:
 
-### 第四步：处理图、表和占位图
+- what was measured or simulated
+- what the data shows
+- how the result should be interpreted
+- what boundary, trend, or design implication follows
 
-图表处理遵守下面的规则：
+It should not:
 
-- 对适合原生绘制、且不依赖真实照片或真实数据的图，直接规划并生成 LaTeX 图代码
-- 能用 LaTeX 原生画的，优先用 LaTeX 原生画
-- 如果需要外部图源，且用户没有明确禁止联网，可以联网检索相关图片，并在确认可用后插入正文
-- 不能可靠画出来的图，不乱造，留占位
-- 图题、表题必须直接进入正文结构，不要只在说明里提一句
-- 图前或图后说明只保留一次，不前后都写
-- 每个小节结尾尽量给出具体的配图建议或配表建议
-- 如果图不能代画，就明确告诉作者该去拍什么、找什么、插什么
-- 如果图来自外部来源，必须同步处理来源标注和参考文献条目
+- restate the method instead of analyzing the result
+- report numbers without interpretation
+- interpret beyond what the data supports
 
-处理图时，默认按这个顺序判断：
+### Design chapter / 电路设计
 
-1. 这张图是不是在帮助正文完成论证，而不是单纯填版面
-2. 如果是流程、结构、关系、原理、趋势类图，能不能直接用 LaTeX 原生绘图完成
-3. 如果不能原生绘制，是否存在真实、可核验、适合引用的外部图源
-4. 如果既不能可靠重绘，也不能可靠引用，就留占位，但把图题、引出句和建议内容补完整
+It should answer:
 
-在决定用 LaTeX 原生绘图之前，还要先判断：
+- what input constraints the design must satisfy
+- how the architecture was selected
+- how key parameters were determined
+- how the design decisions map to the problem boundary
 
-- 当前模板和编译链是否能安全支持所需宏包
-- 学校模板是否允许加入少量必要绘图库
-- 这张图是否依赖真实数据、真实照片或真实截图
+It should not:
 
-如果结果图、趋势图、参数图没有真实数据或可信来源支撑，就不要臆造曲线或柱状图，宁可留占位或只写图题与绘制建议。
+- read like a pure implementation log
+- repeat generic architecture praise
+- detach the design from measured or assumed input conditions
 
-对于能直接代画的图，不要只写“这里建议放一个流程图”，而要默认直接给出可编译的 LaTeX 代码；若受模板宏包限制，再给接近可编译的骨架并说明依赖。默认优先考虑：
+### Conclusion / 总结与展望
 
-- `TikZ`：流程图、结构图、原理示意图、技术路线图
-- `pgfplots`：结果趋势图、参数变化图、统计柱状图、对比曲线图
-- `circuitikz`：电路示意图、信号链路图
-- `tikz-cd`：关系链、映射链、阶段衔接图
+It should answer:
 
-如果某张图来自外部资料，要先分清两种情况：
+- what was actually completed
+- what the main findings are
+- what limitations remain
+- what future work is reasonable
 
-- 直接引用外部图：正文图题或图后说明中明确来源，并把该来源放进参考文献
-- 参考外部图后自行重绘：正文里写成“根据文献 [x] 整理绘制”或等价表述，并让该文献通过同一套引用机制进入参考文献
+It should not:
 
-如果图是实物照片、运行截图、实验现场图、设备外观图，默认不要硬画成示意图来冒充真实图像，而应优先考虑：
+- introduce new technical content
+- inflate the contribution
+- split into too many extra subsections by default
 
-- 联网检索可核验来源
-- 留占位并说明作者后补什么图
-- 明确图中应包含哪些关键元素
+## Hard rule: argument chain comes first
 
-优先可直接处理的图：
+The skill must prioritize the argument chain over local sentence polish.
 
-- 原理示意图
-- 技术路线图
-- 流程图
-- 架构图
-- 模块关系图
-- 方法步骤图
-- 结果分析配图
-- E-R 图或结构关系图
+Always prefer:
 
-其中很多图默认优先考虑：
+- a clear problem chain
+- a clear cause-and-effect chain
+- a clear result-to-design or result-to-conclusion chain
+- one explanation stated once in the right chapter instead of repeated everywhere
 
-- `TikZ`
-- `pgfplots`
-- `circuitikz`
-- `tikz-cd`
+When writing or revising, ask:
 
-这类 LaTeX 原生绘图方式，而不是先去外部找图片。
+- what question this section must answer
+- what evidence, mechanism, data, or design action supports that answer
+- what conclusion this paragraph or section should naturally close with
+- whether the current paragraph advances the thesis or only expands it
 
-优先留占位的图：
+If the thesis involves both testing and design, strongly prioritize the transmission chain:
 
-- 实物照片
-- 真实运行截图
-- 第三方平台截图
-- 需要作者自己拍摄或搜集的图片
+- test result
+- parameter extraction
+- design constraint
+- circuit or system decision
+- verification result
 
-当需要占位时，必须给出：
+Do not flatten this into “did testing and also did design.” Preserve the directional relationship whenever it is real and supportable.
 
-- 图题
-- 建议插图内容
-- 放在哪一节
-- 图前或图后承接说明句
-- 对应的 LaTeX figure 占位代码
+## Hard rule: reduce AI-like writing through concrete prohibitions
 
-### 第五步：处理引文与交叉引用
+Do not treat “de-AI” as cosmetic synonym swapping. Enforce the following prohibitions.
 
-这一轮必须检查：
+### Prohibited patterns
 
-- 正文文献标注是否真实存在
-- 文末参考文献是否只保留正文真正引用过的条目
-- 图、表、网络图片、外部数据是否都带来源
-- 引文编号、图源引用和参考文献编号是否前后一致
-- 如果图题里写了“来源于”或“根据文献 [x] 绘制”，文末是否真的有对应条目
+- template-style “supplementary discussion” paragraphs with little new information
+- topic-word substitution paragraphs that reuse the same sentence skeleton
+- generic claims such as “has important engineering significance” without naming the actual coupled factors
+- repeated large-paragraph explanations of the same idea across Introduction, Theory, and Design
+- abstract praise not tied to data, formulas, constraints, or design actions
+- fake fullness created by stacking adjacent sentences with nearly identical meaning
+- vague summary sentences that only sound formal but do not add a testable conclusion
 
-如果发现某条参考文献无法核验，就不要保留。
+### Mandatory cleanup actions
 
-### 第六步：最后做一轮降 AI 味处理
+- delete or compress paragraphs with no new information gain
+- replace generic statements with explicit coupled items, variables, or constraints
+- keep one chapter responsible for one major explanation whenever possible
+- let paragraph endings carry the conclusion, instead of repeating transitional phrases mechanically
+- keep only background that serves the next chapter’s actual need
 
-这一轮不是简单换同义词，而是：
+### Style preference
 
-- 删掉假饱满
-- 保留真论证
-- 把泛化表述改成具体技术约束
-- 把“做了什么”改成“为什么这样做 -> 怎么做 -> 得到了什么”
-- 把重复表达压缩
-- 把模板式结尾改成自然收束
+Prefer:
 
-不要为了降 AI 味而把学术性写没了。
+- concrete constraints over generic praise
+- named variables, mechanisms, and actions over vague abstractions
+- one precise concluding sentence over two or three padded summary sentences
+- progression over repetition
 
-### 第七步：整本论文终检
+## Real work boundary check
 
-如果任务目标是一整章以上的成品，而不是单段润色，收尾时还要补一轮整本论文终检。
+Before writing any claim about contribution, method, platform, experiment, or design, verify the real work boundary.
 
-至少检查：
+Always distinguish among:
 
-- 摘要、正文、结论是否前后统一
-- 术语、缩写、章节职责是否一致
-- 图、表、公式、章节引用和参考文献引用是否都能解析
-- 图源、表格来源、数据来源是否闭环进入参考文献
-- 是否还残留 `TODO`、占位图、示例文字或假信息
+- what the student personally designed or simulated
+- what was measured using an existing laboratory platform
+- what was inherited from senior students, collaborators, or prior work
+- what was only analyzed, not newly built
+- what was only pre-simulated, not fabricated or fully validated
 
-需要细查时，读取 `references/final-quality-checklist.md`
+By default:
 
-## LaTeX 生成规则
+- do not imply the author built an existing platform
+- do not imply the author proposed a complete new test methodology if they mainly collected and analyzed data on an existing setup
+- do not imply full-chip or full-system realization if the work is only single-pixel or front-end level
+- do not imply full experimental verification if only pre-simulation was completed
+- do not inflate repetitive engineering work into strong originality claims
 
-- 优先使用用户已有模板
-- 不要随意推翻学校现成版式
-- 如果模板已存在 `main.tex`，优先在原模板里继续写
-- 保持目录、章节编号、图表编号、引用、参考文献等自动化结构可用
-- 中文论文默认优先考虑 XeLaTeX 编译链
-- 先保证结构和正文内容靠谱，再考虑局部润色
-- 参考文献交叉引用关系必须在编译后可用，不能只写一个孤立的参考文献列表
-- 如果使用 LaTeX 原生绘图，优先给出能直接编译进当前模板的 `figure` 环境代码，而不是只描述画法
-- 新增绘图宏包前先检查模板和编译链是否兼容；如果不兼容，优先回退到占位图或外部图源，不要为了画图破坏学校模板
+When in doubt, use safer wording such as:
 
-如果需要插图占位，优先用标准 `figure` 环境，保证以后作者替换图片时不用重做编号和图题。
+- relied on an existing laboratory platform
+- carried out parameter measurement and analysis
+- completed front-end design and pre-simulation
+- provided reference, basis, or preliminary verification
 
-## 什么时候要读取 references
+Do not use stronger wording unless the evidence clearly supports it.
 
-- 写章节骨架时：读取 `references/outline-and-writing-sequence.md`
-- 控制风格、压缩模板味、降低 AI 痕迹时：读取 `references/style-derived-rules.md`
-- 处理 LaTeX 图表、占位图、插图说明时：读取 `references/latex-and-figure-playbook.md`
-- 做整本论文收尾、自检和清理残留时：读取 `references/final-quality-checklist.md`
+## Figure and table delivery rules
 
-## 输出要求
+Figures and tables must serve the thesis prose, not sit outside it as vague suggestions.
 
-这个 skill 在正常情况下应输出：
+### Required integration style
 
-- 一个完整的三级标题骨架
-- 继续展开后的正文，而不是只给提纲
-- 该放图的地方给出图题、图说明、占位或 LaTeX 图代码
-- 对适合原生绘制且条件允许的图，默认给出可直接编译的 LaTeX 图代码；若受模板宏包限制，再给接近可编译的骨架并说明依赖
-- 保守、真实、信息密度高的论文表达
-- 可直接进入 LaTeX 模板的内容
-- 如果是改稿任务，优先给出：结构判断 -> 关键问题 -> 每段优缺点评 -> 精修稿 -> 修改逻辑
+When a figure or table is needed:
 
-如果用户要求“一次性生成整本论文”，就应以整本论文为目标推进，而不是停在建议层面。
+- embed the figure title or table title directly into the body text
+- include exactly one explanation block, either before or after the figure/table
+- choose whichever placement is more natural in context
+- do not explain the same figure or table both before and after
 
-## 推荐触发语
+The structure may be fixed, but the explanation sentence or paragraph must not be templated.
 
-- `先搭好一级标题、二级标题、三级标题，再继续写整本 LaTeX 论文`
-- `参考我的写作样本生成整本毕业论文`
-- `按我的风格写，不要太 AI，不要只给大纲`
-- `能画的图你补，不能画的图给我留图题和占位`
-- `先搭框架，再写正文，再统一降 AI 味`
+Do not reuse near-identical explanation patterns such as:
+
+- “As shown in the figure, ...”
+- “It can be seen from the figure that ...”
+- “The figure intuitively shows that ...”
+- “From the table above, we can conclude that ...”
+
+Instead, make the explanation block depend on what the figure or table is doing in that section:
+
+- introduce a structure
+- clarify a workflow
+- highlight a comparison
+- justify a design choice
+- summarize a result trend
+- point out a boundary or limitation
+
+The explanation should read like part of the argument chain, not like a generic caption expansion.
+
+### Figure-text integration modes
+
+Before writing the explanation block for a figure or table, choose one primary mode.
+
+Do not mix several modes loosely in one short paragraph unless the user explicitly asks for a longer composite explanation.
+
+Use these four modes:
+
+- `structure-introduction`
+- `workflow-bridge`
+- `design-justification`
+- `result-interpretation`
+
+#### Mode 1: `structure-introduction`
+
+Use this mode when the figure mainly introduces:
+
+- module composition
+- hierarchy
+- signal paths
+- system blocks
+- physical or logical layout
+
+The explanation should answer:
+
+- what the figure is made of
+- how the main parts relate to each other
+- which part the reader should notice first
+
+It should not:
+
+- drift into result interpretation
+- over-explain implementation details that belong later
+
+#### Mode 2: `workflow-bridge`
+
+Use this mode when the figure mainly supports:
+
+- a method pipeline
+- a task sequence
+- a test flow
+- a data path
+- an interaction or control chain
+
+The explanation should answer:
+
+- what enters the workflow
+- what key steps happen in sequence
+- what leaves the workflow
+
+It should not:
+
+- become a generic structure description
+- retell every step if the body already listed them clearly
+
+#### Mode 3: `design-justification`
+
+Use this mode when the figure mainly supports:
+
+- architecture selection
+- parameter tradeoffs
+- constraint satisfaction
+- interface decisions
+- module splitting for engineering reasons
+
+The explanation should answer:
+
+- why this arrangement or table structure was chosen
+- what constraint or design pressure it responds to
+- what benefit the chosen design gives in this context
+
+It should not:
+
+- sound like generic praise for the architecture
+- claim optimization effects that have not been verified
+
+#### Mode 4: `result-interpretation`
+
+Use this mode when the figure or table mainly supports:
+
+- trend reading
+- comparison
+- before/after contrast
+- performance analysis
+- boundary or limitation statements
+
+The explanation should answer:
+
+- what trend, contrast, or phenomenon the reader should read from it
+- what conclusion is supported
+- what conclusion is not supported beyond the shown evidence
+
+It should not:
+
+- turn back into a method description
+- restate raw numbers without interpretation
+
+#### Default mapping
+
+When the chapter context is clear, prefer this mapping:
+
+- method / platform / test setup chapters -> `workflow-bridge`
+- theory / system overview / architecture chapters -> `structure-introduction`
+- design / implementation chapters -> `design-justification`
+- results / analysis chapters -> `result-interpretation`
+
+If the figure plays a different role from the chapter default, follow the local figure function instead of the chapter label.
+
+### Figure behavior
+
+Use figures when:
+
+- a structure, mechanism, signal path, workflow, timing relation, or test chain is easier to understand visually
+- a real photo or screenshot increases credibility in a platform or method chapter
+- a technical diagram will likely need later label edits by the author
+
+When suggesting a figure, the deliverable must include:
+
+- a figure title ready to place in the thesis
+- one in-text lead-in or follow-up block that is specific to the section context
+- a concrete drawing brief at the end of the section:
+  - how many blocks or regions the figure should contain
+  - what each part should say
+  - how arrows or links should connect
+  - what should be emphasized visually
+
+The lead-in or follow-up block should vary by function. For example:
+
+- in a method chapter, it may explain the workflow or data path
+- in a design chapter, it may explain why the structure supports a constraint
+- in a results chapter, it may explain what trend or contrast should be read from the figure
+
+Choose one of the four integration modes above before writing this block.
+
+### Table behavior
+
+Use tables when:
+
+- the user needs structured comparison, parameter lists, workflow items, or literature summaries
+- prose would become too dense without tabulation
+
+When suggesting a table, the deliverable must include:
+
+- a table title ready to place in the thesis
+- one in-text lead-in or follow-up block that is specific to the section context
+- the actual table content or at least the full header and row plan, not a vague suggestion
+
+Do not use one fixed “table explanation” sentence pattern across the thesis. The explanation must depend on whether the table is serving comparison, parameter definition, literature summary, or workflow organization.
+
+Choose one of the same four integration modes before writing the surrounding table explanation.
+
+### Figure routing inside this skill
+
+- `LaTeX-native`: use for architecture diagrams, signal flow, timing logic, mechanism sketches, and other deterministic technical graphics
+- `placeholder`: use for laboratory equipment photos, screenshots, setup photos, real device images, or any author-collected visuals
+- `external-source with citation`: use only when a stable, citable figure source actually exists and is appropriate
+
+### Table routing inside this skill
+
+- `native LaTeX table`: use when the table can be authored directly and should be maintained in the thesis source
+- `table skeleton`: use when the structure is clear but the user still needs to fill in final values or collect the missing rows
+- `external data with citation`: use only when the table data comes from a real, citable source
+
+## Terminology and abbreviation rules
+
+Terminology control must happen during drafting, not only at final cleanup.
+
+### First appearance rules
+
+- the first appearance in the main body counts as the first appearance
+- if a term with a standard abbreviation first appears in body text, introduce it in full there
+- do not assume that earlier appearance in notes, prompts, or hidden planning already defines it
+- once a term has been formally introduced in the body, do not redefine it again later without reason
+
+### Expansion rules
+
+Expand only when all of the following are true:
+
+- the term has a conventional abbreviation or acronym
+- the abbreviation will likely reappear later
+- the full expansion improves clarity
+
+Do not force English expansions for every technical noun. If there is no meaningful recurring abbreviation, keep the expression natural and concise.
+
+### Consistency rules
+
+Always check:
+
+- whether the Chinese name and abbreviation match the same object throughout
+- whether a term has been introduced already in the current body text
+- whether units, symbols, and naming remain stable across chapters
+- whether the same concept is being referred to by multiple inconsistent labels
+
+## Default output contract
+
+Unless the user explicitly asks for a different format, use the following default structure for subsection-level or chapter-level revision tasks.
+
+### For revision tasks
+
+Output in this order:
+
+1. `Structure judgment`
+   - what function this section should serve
+   - whether the current structure is basically valid
+
+2. `Paragraph-by-paragraph comments`
+   For each paragraph, include:
+   - strengths
+   - problems
+   - revision direction
+
+3. `Polished replacement version`
+   - provide a version that can be directly inserted into the thesis
+
+4. `Figure or table integration`
+   - if needed, embed the figure/table title directly into the replacement text
+   - include exactly one explanation block before or after the figure/table
+
+5. `Figure drawing brief or table content`
+   - if a figure is suggested, specify how the author should draw it
+   - if a table is suggested, provide the table header and content plan, or the full table when appropriate
+
+6. `Why this revision works`
+   - briefly explain the writing logic behind the revision
+
+If the user asks only for a direct rewrite, polished replacement, or smoother wording, output the polished replacement first and keep diagnosis brief unless the user explicitly asks for detailed comments.
+
+### For outline tasks
+
+Output only:
+
+- the full three-level outline
+- the responsibility of each chapter and section
+- any necessary warnings about scope, overlap, or page pressure
+
+### For page-planning tasks
+
+Output only:
+
+- page allocation
+- heavy chapters
+- light chapters
+- which sections must stay short
+- what counts toward body pages if known
+
+### For TOC-formatting tasks
+
+Output only:
+
+- the TOC formatting adjustment
+- indentation or style rules
+- no body rewriting
+
+## Phased workflow
+
+### Step 1. Read the constraints first
+
+Confirm:
+
+- school template or current LaTeX template path
+- thesis title and thesis type
+- task book, draft, or chapter samples
+- existing directory
+- page target
+- whether the current task actually needs external source materials for figures or tables
+- whether the current task is writing, compressing, TOC formatting, or figure/table handling
+
+If the user provides a TOC screenshot or formatting example, extract:
+
+- directory depth
+- indentation rules
+- TOC centering rules
+- chapter responsibility patterns
+
+If the current task involves external-source figures or tables and the user provides source materials, classify them first:
+
+- webpage URL
+- open PDF URL
+- local PDF
+- local DOCX
+- local image
+
+If the current task does not involve external-source figures or tables, skip source intake and continue normally.
+
+### Step 2. Detect the phase
+
+This skill should never assume that every request means “continue writing the whole thesis.”
+
+If the user says:
+
+- `先搭三级标题`
+  only build the outline
+- `先按学校规范安排页数`
+  only do the page plan
+- `写第一章`
+  write only Chapter 1, and only after page count is confirmed
+- `正文控制在 80 页，按第一版目录改`
+  compress and merge back into the original structure
+- `只改目录格式，不要缩进`
+  treat it as a TOC task only
+
+Only allow explicit full-draft continuation when both conditions are already satisfied:
+
+- the body page count is confirmed
+- the chapter / section / subsection directory is confirmed
+
+Otherwise, downgrade to outline planning, page planning, or the requested chapter only.
+
+### Step 3. Determine chapter function before prose
+
+Before drafting any subsection, identify:
+
+- what chapter type it is
+- what that chapter type must accomplish
+- what belongs here
+- what should be postponed to later chapters
+
+Use the chapter-type function checklists above. If the current draft exceeds the chapter’s function, compress before expanding.
+
+### Step 4. Build the three-level outline
+
+When the task is outline planning:
+
+- build to `chapter / section / subsection`
+- define the responsibility of each chapter and section
+- solve structure before prose
+
+Read `references/outline-and-writing-sequence.md` for chapter sequencing and chapter roles.
+
+### Step 5. Lock page count and structure boundaries
+
+Before body writing:
+
+- confirm the body page target
+- identify the heavy chapters
+- confirm whether the conclusion should stay short
+- confirm what counts toward body pages
+- confirm whether the directory is frozen after approval
+
+Read `references/scope-and-guardrails.md` for page-count control, rollback order, and TOC-only tasks.
+
+### Step 6. Check the argument chain before line editing
+
+Before polishing sentences, inspect:
+
+- whether the section has a clear question
+- whether each paragraph has a distinct role
+- whether the conclusion of one paragraph leads naturally to the next
+- whether testing, theory, design, and verification are linked in a defensible order
+- whether any explanation is being repeated across chapters
+
+Only after the argument chain is sound should sentence-level polishing begin.
+
+### Step 7. Check the real work boundary
+
+Before making claims about novelty, method, platform, or results, verify:
+
+- who built the platform
+- who produced the device under test
+- whether the task is measurement, analysis, design, simulation, fabrication, or system integration
+- what level of verification was actually completed
+
+If the boundary is narrow, write within that boundary.
+
+### Step 8. Write only the requested range
+
+Write only the chapter or section the user actually asked for.
+
+When writing a chapter, keep answering:
+
+- what question this chapter should answer
+- how it connects to the previous and next chapter
+- what is real technical content
+- what is only background and should stay short
+- what conclusion the reader should carry forward
+
+Do not auto-continue into the next chapter unless the user explicitly asks for that.
+
+### Step 9. Handle figures and tables conservatively
+
+If the thesis needs figures or tables:
+
+- choose only one route when a figure is needed
+- choose only one route when a table is needed
+- embed figure/table titles directly in the text
+- include exactly one explanation block before or after
+- provide a usable drawing brief or table content at the end when appropriate
+
+If the task is “capture an image from a webpage and insert it into the thesis,” keep it inside `external-source with citation`. Prefer the bundled script `scripts/web_figure_capture.py` so the output includes the downloaded asset, metadata sidecar, and a paste-ready LaTeX snippet.
+
+When webpage capture stays low-confidence after ranking, do not auto-pick a likely logo, icon, banner, cover, or social-card asset. Switch to candidate listing first, ask for a more specific page, or add a pattern constraint.
+
+If the task is “pick an image from provided source materials and insert it into the thesis,” prefer the bundled script `scripts/source_figure_intake.py`. Use it to normalize webpage links, open PDF links, local PDFs, local DOCX files, and local images into one consistent output package.
+
+For PDF sources, prefer the most precise narrowing information available:
+
+- explicit page number
+- figure-number hint
+- caption keyword or regex hint
+- crop region on the rendered target page
+
+Do not keep scanning broad PDF ranges when the user already gave a specific page, figure-number clue, or crop region.
+
+For script-backed external-source figure work, the output package should also include:
+
+- `integration_mode`
+- `integration_note_zh`
+
+Treat this note as a draft for local adaptation, not as a final paragraph to paste unchanged everywhere.
+
+Read `references/latex-and-figure-playbook.md` for the detailed figure and table policy.
+
+### Step 10. Manage citations and cross-references
+
+Always check:
+
+- whether cited sources are real and verifiable
+- whether the bibliography contains only cited items
+- whether figure and table sources are properly documented
+- whether `\\label` and `\\ref` usage is stable and unique
+
+### Step 11. Run anti-template cleanup
+
+Do not merely swap synonyms. Instead:
+
+- delete empty “formal-sounding” padding
+- remove repeated explanation blocks
+- replace generic claims with explicit variables, mechanisms, or constraints
+- keep real reasoning
+- compress repetition
+- let the sentence itself carry the conclusion
+
+Read `references/style-derived-rules.md` for prose control.
+
+### Step 12. Run a final thesis check
+
+When the deliverable is a full chapter or more:
+
+- check structure and continuity
+- check terminology and abbreviation control
+- check figure/table/equation references
+- check bibliography closure
+- remove `TODO`, demo text, and stale placeholders
+- remove claims that exceed the real work boundary
+- remove paragraphs that do not improve the argument chain
+
+Read `references/final-quality-checklist.md` for final cleanup.
+
+## When to load which reference
+
+- `references/outline-and-writing-sequence.md`
+  Use for chapter skeletons, chapter ordering, and chapter responsibilities.
+
+- `references/scope-and-guardrails.md`
+  Use for page-count control, directory compression, rollback, and TOC-only tasks.
+
+- `references/style-derived-rules.md`
+  Use for anti-template cleanup, boundary honesty, and de-AI writing control.
+
+- `references/latex-and-figure-playbook.md`
+  Use for LaTeX-native figures, placeholders, external figure sourcing, and embedded figure/table delivery.
+
+- `references/final-quality-checklist.md`
+  Use for full-thesis cleanup and final consistency checks.
+
+- `references/regression-test-prompts.md`
+  Use only for maintainer-side regression checks after changing the skill. Do not load it during normal thesis drafting unless the task is specifically to validate skill behavior.
+
+## Example trigger phrases
+
+- `先搭三级标题骨架，不要展开正文`
+- `先按学校规范安排页数，等我确认后再写`
+- `只写第一章`
+- `按已确认目录继续写第二章`
+- `正文控制在 80 页，按第一版目录改`
+- `只改目录格式，不要缩进`
+- `帮我画系统结构图，后面我要自己改字`
+- `这里先留设备照片占位`
+- `这张图来自论文，要帮我放进正文并处理引用`
+- `先做结构判断，再逐段点评，然后给我可直接替换稿`
+- `注意不要超出我的真实工作边界`
+- `图前图后只保留一次说明`
+- `正文第一次出现才算首次定义`

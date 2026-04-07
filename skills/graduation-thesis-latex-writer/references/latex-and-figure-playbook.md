@@ -1,250 +1,347 @@
-# LaTeX 与图表处理规则
+# LaTeX and Figure Playbook
 
-## 总原则
+## Core principle
 
-- 优先使用用户现有模板
-- 优先把内容写进现有 `main.tex` 或现有章节文件
-- 图表必须服务论证链，不是为了排版热闹
-- 图题、表题、说明句必须直接进入正文结构
-- 能用 LaTeX 原生绘出的图，优先自己绘制
-- 如果需要外部图源，且用户没有明确禁止联网，可以联网检索相关图片，但必须同步处理来源与引用
-- 外部图片、外部图表、外部数据一旦进入论文，就必须有真实来源
+This skill is thesis-first. Figure handling is secondary.
 
-## 图处理决策顺序
+Default figure modes:
 
-处理一张图时，默认按这个顺序判断：
+- `LaTeX-native`
+- `placeholder`
+- `external-source with citation`
 
-1. 先判断这张图是否真的在服务正文论证
-2. 如果是流程、结构、原理、关系、趋势类图，优先判断能否直接用 LaTeX 原生绘图
-3. 如果不能原生绘制，再判断是否需要外部图源
-4. 如果需要外部图源，优先找真实、可核验、可标注的来源
-5. 如果既不能可靠绘制，也没有可靠图源，就留占位，但图题、引出句和说明不能留空
+Do not treat stylized academic image generation as the default behavior of this skill.
 
-## 先判断这张图该不该放
+## Source-material intake rule
 
-先问四个问题：
+Before doing any external-source figure work, first check whether the user already has source materials.
 
-1. 这张图是不是在帮正文说话
-2. 没有这张图，论证会不会明显变弱
-3. 这张图是我能可靠生成的，还是作者必须自己补的
-4. 这张图更适合图前一句引出，还是图后一句说明
+Do not ask about source materials during pure outline, page-planning, TOC-only, or body-only drafting tasks that do not currently involve external figures or tables.
 
-如果答案不清楚，不要硬塞。
+Supported intake types:
 
-## 哪些图可以直接规划或代画
+- webpage URL
+- open PDF URL
+- local PDF
+- local DOCX
+- local image
 
-优先可直接处理：
+If the user has no source materials, skip this intake step and continue with the normal figure decision.
 
-- 原理示意图
-- 技术路线图
-- 流程图
-- 结构组成图
-- 架构图
-- 模块关系图
-- 方法步骤图
-- E-R 图
-- 结果分析配图
+If the user does provide source materials, normalize them first and only then decide which asset should be inserted into the thesis.
 
-这些图很多都可以优先用 LaTeX 原生绘图完成，例如：
+Legacy `.doc` files are not a stable first-class path here. Ask the user to convert them to `.docx` or PDF first.
 
-- `TikZ`：原理图、结构图、流程图、技术路线图
-- `pgfplots`：函数图、结果趋势图、参数分析图
-- `circuitikz`：电路示意图
-- `tikz-cd`：关系链路或映射图
+## When to use `LaTeX-native`
 
-如果是简单示意图、流程图、结构关系图，默认优先考虑 LaTeX 原生绘制，而不是外部图片。
+Prefer `LaTeX-native` when the figure is deterministic, technical, and likely to be edited later, such as:
 
-如果是结果趋势图、参数分析图、统计柱状图，只有在存在真实数据或可信来源数据时，才使用 `pgfplots` 等方式生成；没有真实数据时不要臆造曲线。
+- flowcharts
+- structure diagrams
+- architecture block diagrams
+- timing diagrams
+- state diagrams
+- relation diagrams
+- parameter trend plots based on real data
 
-如果需要外部图源，且用户没有明确禁止联网，可以补充：
+Typical tools:
 
-- 文献中的原理图
-- 官方网站中的结构示意图
-- 可核验来源的历史图片或设备图片
-- 有明确出处的网络图片
+- `TikZ`
+- `pgfplots`
+- `circuitikz`
+- `tikz-cd`
 
-## 原生绘图时不要只给建议
+Use LaTeX-native output especially when:
 
-如果判断这张图适合用 LaTeX 直接绘制，就不要只写“这里建议画一个流程图”。
+- the figure has many labels
+- the text must stay exact
+- the user says they will edit the text later
+- the figure should go directly into the thesis source
 
-但要先满足两个前提：
+## When to use `placeholder`
 
-- 当前模板和编译链能安全支持所需绘图宏包
-- 这张图不依赖真实照片、真实截图或真实数据才能成立
+Prefer placeholders for:
 
-默认应尽量直接给出：
+- equipment photos
+- experiment photos
+- screenshots of real systems
+- third-party UI pages
+- any image the author must capture or verify personally
 
-- 可放入正文的 `figure` 环境
-- 对应的绘图代码骨架
-- 图题
-- `\\label`
-- 图前或图后承接说明句
+A good placeholder should include:
 
-很多时候，真正有价值的不是“推荐用 TikZ”，而是直接把可编译或接近可编译的图代码给出来。
+- a meaningful caption
+- a unique `label`
+- a clear note about what the final image should contain
+- one context-specific sentence or short paragraph that explains why this image is needed here
 
-更具体地说，默认先给可直接编译的代码；只有当前模板缺少必要宏包、而且不适合贸然改模板时，才退回到接近可编译的骨架，并明确说明缺少哪些依赖。
+## When to use `external-source with citation`
 
-## 哪些图优先留占位
+Use this route only when the source is:
 
-优先留占位：
+- real
+- stable
+- citable
 
-- 实物照片
-- 实验设备照片
-- 平台现场图
-- 真实运行截图
-- 第三方系统页面
-- 需要作者自己拍摄、截图或查找的图
+Prefer:
 
-如果图片真实性、版权、拍摄来源或具体版本不清楚，优先留占位，不要硬塞未经核验的网络图。
+- papers
+- theses
+- standards
+- official documentation
+- official institutional pages
 
-## 图题和说明怎么放
+If an external figure is inserted or redrawn from a source, cite that source properly and keep it inside the same bibliography system as the rest of the thesis.
 
-默认规则：
+Never invent a figure source, URL, paper, or citation. If no real citable source is available, fall back to a placeholder or ask the user to provide the source.
 
-- 图题直接写进正文
-- 图前或图后说明只保留一次
-- 不前后各写一段重复解释
+## Webpage image capture workflow
 
-更具体地说：
+When the user provides a real webpage URL and wants an image inserted into the thesis, keep the task inside `external-source with citation`.
 
-- 如果前文需要先把图引出来，就在图前写一句
-- 如果前文已经铺垫好了，就在图后写一句说明
+Use the bundled script:
 
-## 网络图片与图源规则
+- `scripts/web_figure_capture.py`
 
-- 如果需要外部图源，且用户没有明确禁止联网，可以联网检索相关图片，但优先选可核验来源
-- 默认优先选择论文、学位论文、标准、官方文档、机构官网中的图片或图源
-- 普通网页图片只有在确实找不到更正式来源时才作为补充使用
-- 论坛、博客、自媒体和不明转载页中的图片默认不直接进入论文
-- 插入外部图片前，先确认来源页面、机构、作者或出版信息
-- 图来自外部时，图注或图后说明里要明确写出“来源于……”或等价表述
-- 图源对应的条目必须通过 `\\cite{}` 或与正文一致的编号方式进入文末参考文献
-- 如果只是参考外部图片后重绘，也应根据学校要求标注“根据文献 [x] 绘制”或等价说明
-- 没法核验来源的网络图不要直接放进论文
+The purpose of this script is to:
 
-## 小节末尾的图表建议
+- fetch a real webpage
+- extract candidate image URLs from the page
+- rank candidates while demoting likely `logo / icon / social-card / hero / banner / cover` assets
+- download one real image asset locally
+- save a metadata sidecar containing the page URL, image URL, caption hint, label hint, and LaTeX snippet
+- optionally list ranked candidates first without downloading when selection is still needed
 
-每个小节尽量在末尾补一个明确建议：
+If only low-confidence candidates remain after ranking, do not auto-insert a webpage asset silently. List candidates first or ask the user to refine the page, pattern, or explicit candidate choice.
 
-- 建议放什么图
-- 图题叫什么
-- 图里应该包含哪些元素
-- 作者如果自己补图，应去拍什么或找什么
+Preferred workflow for non-trivial pages:
 
-不要只说“这里可以加图”，要说清楚“加什么图”。
+- run candidate listing first
+- inspect whether the top items are real content images or only logos, banners, and social cards
+- add a pattern or choose a candidate explicitly before download when needed
 
-## 占位图 LaTeX 模板
+If the ranked webpage candidates are all low-confidence, do not auto-download the default first item. Ask for a more specific page, use candidate listing, or constrain the selection.
 
-当图片必须作者后补时，优先给这种可直接进正文的占位：
+Use this route when all of the following are true:
 
-```tex
-\begin{figure}[htbp]
-  \centering
-  \fbox{\parbox[c][0.22\textheight][c]{0.82\textwidth}{\centering
-    待插入图片：这里填写需要后补的图片名称\\
-    建议内容：这里填写图片应包含的核心元素
-  }}
-  \caption{这里填写图题}
-  \label{fig:todo-device-photo}
-\end{figure}
-```
+- the user wants a real image from a webpage, not a schematic redrawing
+- the page is real and reachable
+- the source is appropriate to cite in the thesis
 
-占位图的 `label` 不能所有地方都写成同一个名字，必须保持唯一。推荐用：
+Do not use this route when:
 
-- `fig:todo-xxx`
-- `tab:todo-xxx`
-- `eq:xxx`
-- `sec:xxx`
+- the user really needs a deterministic technical diagram
+- the page source is unstable, unclear, or uncitable
+- the user only wants a placeholder
 
-## LaTeX 原生绘图建议
+Minimum deliverables after a successful capture:
 
-如果图本身只是为了说明结构、流程、关系、趋势或简单原理，优先考虑直接在论文里用 LaTeX 画。
+1. the downloaded local asset path
+2. the source page URL
+3. the captured image URL
+4. the suggested figure caption
+5. `integration_mode`
+6. one draft integration sentence or short paragraph for local adaptation
+7. the suggested LaTeX figure snippet
+8. a citation note telling the author to add a real bibliography entry
 
-适合原生绘制的典型场景：
+## Source-material intake workflow
 
-- 流程图
-- 技术路线图
-- 模块结构图
-- 原理示意图
-- 电路简图
-- 参数变化趋势图
+When the user provides source materials and wants an image inserted into the thesis, use the bundled script:
 
-不适合原生绘制、应优先搜图或留占位的场景：
+- `scripts/source_figure_intake.py`
 
-- 实物照片
-- 真实运行截图
-- 设备外观图
-- 现场图片
-- 历史图片或扫描图片
+This route should normalize several source types into one consistent output package:
 
-如果当前模板没有引入所需绘图宏包，也不要生硬重构整套模板。默认策略是：
+- webpage URL
+- open PDF URL
+- local PDF
+- local DOCX
+- local image
 
-1. 优先复用模板里已经有的绘图能力
-2. 需要新增少量常见宏包时，保持克制，只增加必要依赖
-3. 如果学校模板对宏包很敏感，宁可回退到占位图或外部图片，不要为了画图把模板编译链搞坏
+What the script should do:
 
-## 表格规则
+- detect the source type
+- download the source when the input is an open URL to a PDF or direct image
+- delegate webpage capture to the webpage workflow when the input is an HTML page
+- extract embedded images from PDF via `pdfimages`
+- fall back to rendered PDF page images via `pdftoppm` when no embedded image can be extracted cleanly
+- extract embedded images from DOCX via `word/media`
+- copy direct image sources into a thesis-ready asset directory
+- write a metadata sidecar with source information and a LaTeX snippet
+- support candidate listing before final selection when the source contains multiple plausible assets
+- support page-limited PDF fallback when the user knows the target page
+- support more precise PDF extraction with:
+  - `--page`
+  - `--crop`
+  - `--figure-number`
+  - `--caption-pattern`
+- avoid silently falling back to whole-document extraction when the user asked for figure-number or caption-guided narrowing and no page match was found
+- require either an explicit page or a matched page hint before region-based PDF cropping
+- support figure-number or caption-text hints to narrow PDF page candidates before extraction
+- support crop-based extraction from a rendered PDF page when the user can identify the target region
 
-默认给表时，优先补齐这三样：
+Preferred precision order for PDF sources:
 
-1. 表题
-2. 表格正文
-3. 表前或表后承接说明句
+1. explicit target page
+2. figure-number hint
+3. caption keyword or regex hint
+4. crop region on a rendered page
+5. broad candidate listing only when no narrower hint is available
 
-不要只扔一个表格骨架，不给表题和承接句。
+Minimum deliverables after a successful intake:
 
-如果表格数据来自外部资料，也必须标出来源，并让该来源进入参考文献。
+1. the selected local asset path
+2. the original source input
+3. the source type
+4. the suggested figure caption
+5. `integration_mode`
+6. one draft integration sentence or short paragraph for local adaptation
+7. the suggested LaTeX figure snippet
+8. a citation note telling the author to add the real source entry
 
-## 参考文献与交叉引用规则
+## Things not to do
 
-- 参考文献必须真实可查，不能虚构
-- 参考文献来源默认优先级应为：论文 / 学位论文 / 标准 / 官方文档 / 正式出版物，高于普通网页
-- 普通网页只能在缺少更正式来源时作为补充来源使用
-- 论坛、博客、自媒体、无明确来源转载页默认不进入正式参考文献
-- 正文中的引用必须通过编号或 `\\cite{}` 和文末参考文献建立对应关系
-- 文末参考文献不能出现正文里没有标注过的条目
-- 图片引用、图源说明、表格来源说明也算正式引用，最终都要体现在参考文献里
-- 如果模板支持 `.bib`，优先维护 `.bib` 与 `\\cite{}`；如果是手工 `thebibliography`，也必须保证编号前后一致
-- 图源说明默认也走同一套 citation 机制，不单独维护一套“图源编号”
+- Do not invent data plots without real data.
+- Do not turn real photos into fake schematic drawings just to avoid placeholders.
+- Do not insert unverified internet images into the thesis.
+- Do not default to complex image-generation routing inside this skill.
 
-## 内部交叉引用规则
+## Table handling
 
-- 章节、图、表、公式不要手写编号，优先通过 LaTeX 自动编号
-- 章节、小节、图、表、公式第一次在正文中被正式提及时，应尽量使用 `\\ref{}`、`\\autoref{}` 或模板既有的等价方式
-- `label` 命名保持稳定且唯一，推荐前缀：
-  - `chap:`
-  - `sec:`
-  - `subsec:`
-  - `fig:`
-  - `tab:`
-  - `eq:`
-- 占位图、占位表也必须有唯一 `label`，否则整本论文里很容易出现重复引用
-- 如果模板已经使用 `cleveref`、`autoref` 或学校自定义引用命令，优先沿用模板既有写法，不要私自切换引用体系
-- 最终必须检查未解析引用、重复 `label`、手写编号与自动编号冲突这三类问题
+Default table modes:
 
-## LaTeX 写作约定
+- `native LaTeX table`
+- `table skeleton`
+- `external data with citation`
 
-- 章节层级优先用 `\\chapter`、`\\section`、`\\subsection`
-- 图表靠近首次提及位置
-- 标签名保持稳定
-- 不把说明性注释写进可见正文
-- 如果学校模板已有图表风格，不要私自改成别的样式
+Use `native LaTeX table` when the table should be fully authored and maintained in the thesis source.
 
-## 编译检查
+Use `table skeleton` when the structure is clear but final values, rows, or measurements still need to be filled in by the author.
 
-中文论文默认优先：
+Use `external data with citation` only when the data comes from a real, citable source.
 
-```bash
-latexmk -xelatex main.tex
-```
+When providing a table, always provide:
 
-每次重要改动后至少检查：
+1. the caption
+2. the table body
+3. one supporting sentence or short paragraph before or after it that is specific to the current section
 
-- 目录是否正常生成
-- 图表编号是否连续
-- 图题表题是否在正确位置
-- 页眉页脚和分页是否被破坏
-- 图前图后说明有没有重复
-- 文中引用与文末参考文献是否一一对应
-- 外部图片、图表、数据是否都带来源
-- 是否存在未解析的 `\\ref{}` / `\\cite{}` / 重复 `label`
+If the table data comes from an external source, include the source and citation.
+
+Never invent table data, literature comparisons, or citation metadata.
+
+## Anti-template integration rule
+
+Keep the delivery structure stable, but do not standardize the prose around figures and tables into one repeated sentence pattern.
+
+The surrounding explanation must change according to the local function:
+
+- structure introduction
+- workflow clarification
+- result interpretation
+- comparison emphasis
+- design justification
+- limitation statement
+
+Avoid repetitive sentence shells such as:
+
+- “As shown in the figure, ...”
+- “The figure clearly shows that ...”
+- “From the table above, it can be seen that ...”
+
+If many figures are used in one chapter, vary both:
+
+- whether the explanation is placed before or after
+- whether it focuses on composition, relation, contrast, or implication
+
+## Four integration modes
+
+Before writing the explanation block for a figure or table, select one primary mode.
+
+Do not default to a vague hybrid paragraph.
+
+### 1. `structure-introduction`
+
+Use when the visual mainly introduces composition, hierarchy, modules, or relations.
+
+Best for:
+
+- system architecture figures
+- module breakdown figures
+- block diagrams
+- relation maps
+
+Focus on:
+
+- what parts the figure contains
+- how they connect
+- what part the reader should anchor on first
+
+### 2. `workflow-bridge`
+
+Use when the visual mainly supports a process or sequence.
+
+Best for:
+
+- method pipelines
+- control flows
+- test procedures
+- data-processing chains
+
+Focus on:
+
+- the entry point
+- the key transition steps
+- the output or downstream consequence
+
+### 3. `design-justification`
+
+Use when the visual mainly supports why a design or arrangement was chosen.
+
+Best for:
+
+- architecture choice tables
+- interface allocation figures
+- module partitioning figures
+- design tradeoff tables
+
+Focus on:
+
+- what constraint drove the choice
+- why this arrangement is defensible
+- what local engineering benefit it brings
+
+### 4. `result-interpretation`
+
+Use when the visual mainly supports reading a result, trend, or contrast.
+
+Best for:
+
+- comparison tables
+- result plots
+- before/after figures
+- performance summaries
+
+Focus on:
+
+- what trend or contrast should be read
+- what conclusion is justified
+- what boundary or limitation still applies
+
+## Default mode mapping
+
+Use this default mapping when the local role is not ambiguous:
+
+- theory or architecture sections -> `structure-introduction`
+- platform, method, and test setup sections -> `workflow-bridge`
+- design and implementation sections -> `design-justification`
+- results and analysis sections -> `result-interpretation`
+
+If the local figure function conflicts with the chapter default, follow the local figure function.
+
+## Cross-reference rules
+
+- Do not hand-type chapter, figure, table, or equation numbers.
+- Prefer `\label` and `\ref{}` or the template's equivalent.
+- Keep labels unique and stable.

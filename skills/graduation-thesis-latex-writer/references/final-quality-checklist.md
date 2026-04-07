@@ -1,52 +1,51 @@
-# 整本论文终检清单
+# Full Thesis Final Check
 
-## 什么时候读这个清单
+## When to read this file
 
-当任务不是只出骨架，而是要交付一章完整内容、整本论文初稿或整本论文定稿时，收尾阶段都应对照这个清单做一次终检。
+Read this checklist whenever the task is larger than an outline. Use it at the end of a full chapter, a multi-chapter draft, or a near-final thesis.
 
-## 结构与前后文
+## Structure and continuity
 
-- 中文摘要、英文摘要、正文、结论之间的主线是否一致
-- 一级标题、二级标题、三级标题的职责是否清楚
-- 每章是否都回答了本章该回答的问题
-- 结论是否真的由正文结果支撑，而不是单独拔高
-- 致谢、参考文献、附录、目录等收尾部分是否齐全
+- The Chinese abstract, English abstract, body chapters, and conclusion follow the same main story.
+- Chapter, section, and subsection responsibilities are clear.
+- Each chapter answers the question it is supposed to answer.
+- The conclusion is supported by the actual body content and does not overclaim.
+- Closing materials such as references, appendices, acknowledgements, and TOC are present where required.
 
-## 术语与缩写
+## Terminology and abbreviations
 
-- 同一个术语是否前后一致，没有来回换叫法
-- 英文缩写是否只在第一次正式出现时展开
-- 后文是否把已经展开过的缩写又误写成“首次出现”
-- 中文名、英文名、缩写三者是否对应正确
+- A single term keeps the same name throughout the thesis.
+- Abbreviations are expanded only at the first formal appearance in the body.
+- Already expanded abbreviations are not incorrectly treated as first appearance again.
+- Chinese term, English term, and abbreviation match each other correctly.
 
-## 图、表、公式
+## Figures, tables, and equations
 
-- 每张图、每个表是否都被正文首次提及后再出现
-- 图题、表题、说明句是否完整
-- 图前或图后说明是否重复
-- 能自己画的图是否已经直接给出 LaTeX 绘图代码
-- 占位图是否真的说明了作者后续该补什么
-- `label` 是否唯一，正文 `\\ref{}` 是否都能解析
+- Every figure and table is introduced in the body before or at first appearance.
+- Figure captions, table captions, and supporting explanation lines are complete.
+- Figure explanation appears once, not both before and after the figure unless clearly necessary.
+- Placeholder figures clearly state what the author still needs to add.
+- `label` names are unique and all `\ref{}` calls resolve cleanly.
 
-## 引用与参考文献
+## Citations and bibliography
 
-- 正文中的每个引用是否真实、可核验
-- 文末参考文献是否只保留正文真正引用过的条目
-- 图片、图表、数据来源是否都已标注
-- 图源说明、表格来源说明是否已经进入参考文献
-- 是否存在正文写了 `[x]` 或 `\\cite{}`，但文末没有对应条目
+- Every citation used in the body is real and verifiable.
+- The bibliography contains only items that are actually cited.
+- Figure sources, table sources, and data sources are all documented where needed.
+- External figure-source notes are reflected in the bibliography or the equivalent citation system.
+- There is no orphaned `[x]` or `\cite{}` without a matching bibliography entry.
 
-## 内容质量
+## Claim discipline and prose quality
 
-- 是否还残留明显的模板腔、套话、假饱满表达
-- 是否存在没有证据支撑的性能结论、创新表述或价值拔高
-- 每一段是否基本形成“问题 -> 说明 -> 结论”的闭环
-- 是否把说明书式流水账误写成论文论证
+- No obvious template filler, slogan-like prose, or fake fullness remains.
+- Performance claims and innovation claims are supported by evidence.
+- Paragraphs roughly follow `problem -> explanation -> conclusion`.
+- Engineering description is not pretending to be theoretical contribution.
 
-## 编译与残留
+## Compilation and cleanup
 
-- 是否能正常编译
-- 目录、图表编号、参考文献编号是否正常
-- 是否还有 `TODO`、`待补`、`待插图`、空占位没有清理
-- 是否还残留明显的示例文字、演示数据、假作者信息
-- 页眉页脚、分页、章节起始页是否被破坏
+- The thesis compiles successfully.
+- TOC, figure numbering, table numbering, and references are correct.
+- No `TODO`, empty placeholder, or demo text remains by accident.
+- No fake author data, fake metrics, or illustrative junk text remains.
+- Page headers, page breaks, and chapter-opening pages are still intact.

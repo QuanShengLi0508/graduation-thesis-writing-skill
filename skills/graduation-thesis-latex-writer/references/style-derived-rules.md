@@ -1,120 +1,91 @@
-# 风格规则
+# Style Rules Derived from the User's Thesis Preferences
 
-这份规则不是通用模板，而是从用户自己的写作样本、改稿样本和偏好的工科论文组织方式里提炼出的个人写作方法。
+## Core principle
 
-## 总原则
+A thesis sounds academic not because it is long, but because the information is organized into a verifiable and progressive line of reasoning.
 
-真正像论文，不是信息越多越像，而是：
+Priority order:
 
-`信息被组织成了一条可验证、可理解、可推进的论证链。`
+1. chapter function
+2. paragraph progression
+3. terminology discipline
+4. sentence quality
+5. final smoothness
 
-所以写作时优先级是：
+## Tone
 
-1. 章节功能是否成立
-2. 段落推进是否成立
-3. 术语是否规范
-4. 句子是否像工科论文
-5. 最后才是语言是否够顺
+- precise
+- sober
+- information-dense
+- low on slogans and filler
 
-## 基本语气
+Avoid low-information claims unless they are immediately grounded in technical detail.
 
-- 语言严谨、客观、去口语化
-- 强调信息密度
-- 少空话、少套话、少泛泛表态
-- 少写“很重要”“很有意义”“非常大”这种低信息密度句子
+## Sentence rule
 
-## 句子规则
+Each sentence should ideally do one clear job:
 
-每句话尽量承担明确功能：
+- define
+- limit
+- explain
+- compare
+- infer
+- conclude
 
-- 定义
-- 限定
-- 解释
-- 推导
-- 比较
-- 结论
+If a sentence expresses attitude without information, rewrite it.
 
-如果一句话只有态度，没有信息，就要重写。
+## Paragraph rule
 
-## 段落规则
+Default paragraph structure:
 
-每段尽量满足：
+`problem -> explanation -> conclusion`
 
-`提出问题 -> 展开说明 -> 收束结论`
+Do not stack facts without a controlling point.
 
-段落不要只堆材料。
+## Chapter rule
 
-更稳的写法是：
+Each chapter and section should answer a specific question in the thesis:
 
-- 先说对象或问题
-- 再说原因、机制、约束或比较
-- 最后落一句有信息的收束句
+- Abstract: background -> problem -> work -> result -> conclusion
+- Introduction: background -> state of the art -> gap -> work of this thesis
+- Design or method: solution -> reason -> implementation path -> justification
+- Testing or validation: conditions -> method -> result -> what the result means
 
-## 章节规则
+If a section cannot carry that function, fix the structure before polishing the prose.
 
-每一章、每一节都要先判断“它在全文中应承担什么功能”。
+## Revision order
 
-常见对应关系：
+When revising existing text, default to:
 
-- 摘要：背景 -> 问题 -> 工作 -> 结果 -> 结论
-- 绪论：背景 -> 现状 -> 不足 -> 本文工作
-- 方法或设计：方案 -> 原因 -> 实现路径 -> 合理性
-- 测试或验证：条件 -> 方法 -> 结果 -> 说明了什么
+1. structure judgment
+2. key problems
+3. paragraph-level or line-level comments
+4. directly replaceable revision
+5. explanation of why the revision is better
 
-如果一节承担不了这些功能，先调结构，不要急着修句子。
+## Boundary honesty
 
-## 改稿输出顺序
+- Write only within the real scope of the work.
+- Do not present unfinished work as completed work.
+- Use "validation" or "analysis" for validated claims rather than inflating them into breakthroughs.
 
-当处理已有文字时，默认按这个顺序输出：
+## Terminology and abbreviations
 
-1. 结构判断
-2. 关键问题
-3. 每一段或逐句点评
-4. 可直接替换的优化稿
-5. 为什么这样改
+- Expand abbreviations only when they are conventional and reused later.
+- Do not force English terms onto concepts that do not need them.
+- Once an abbreviation has been formally expanded, do not treat it as first appearance again.
 
-如果用户要求更细，可以把“每一段点评”写成“优点 + 不足”格式。
+## Figure and table style
 
-## 真实边界规则
+- Explain a figure or table once, not redundantly before and after.
+- Embed the caption and explanation into the thesis flow.
+- At the end of a subsection, give a concrete figure or table suggestion if it helps.
 
-- 按真实工作边界写，不夸大
-- 没做的不要写成做了
-- 验证过的写“验证”或“分析”，不要乱拔高成“突破”
-- 没有版图、没有后仿真、没有实测，就不要硬写成完整工程实现
-- 用户明确说不能写“复现”，就不要再出现“复现”
+## De-AI-ing rule
 
-## 术语与缩写规则
+De-AI-ing does not mean making the text vague. It means:
 
-- 正文第一次出现，按正文系统单独算第一次
-- 只有“有常用缩写、后文还会复用”的术语，才写“中文全称（英文全称, 缩写）”
-- 没有固定缩写的术语，不强行补英文
-- 已经在正文里规范展开过的缩写，后面不要重复当首次出现
-
-## 图表规则
-
-- 图前或图后只写一次说明，不两边都写
-- 图题、表题、说明句直接嵌进原文
-- 每个小节结尾尽量给出具体图表建议
-- 如果不能代画，就明确告诉作者“该去拍什么、该补什么图、图里应有什么”
-
-## 降 AI 味规则
-
-不是把句子写散，而是把模板味去掉。
-
-重点做这些事：
-
-- 减少“综上所述”“由此可见”“进一步来看”这类高频模板连接词
-- 不重复一个意思的不同表述
-- 不把“做了什么”机械并列罗列
-- 把泛化表述改成具体约束、具体变量、具体耦合关系
-- 尽量让句子本身带结论，而不是靠模板词提醒读者“这里是结论”
-
-最短总结就是：
-
-`删掉假饱满，保留真论证。`
-
-## 风格来源的抽象总结
-
-- 强调：结构判断、逐句修改、解释写法逻辑
-- 强调：真实边界、图表直接嵌入、缩写规则、降 AI 味
-- 强调：结构组织方式和章节推进感，而不是照搬课题内容模板
+- remove template connectors that appear too often
+- stop repeating the same point in slightly different wording
+- replace generic claims with concrete constraints and relationships
+- let the sentence itself carry the conclusion

@@ -1,192 +1,104 @@
-# 章节骨架与写作顺序
+# Outline and Writing Sequence
 
-## 总体顺序
+## Default order
 
-当用户要求生成整本论文时，默认顺序不是“想到哪写到哪”，而是：
+When the user wants a thesis rather than a fragment, use this order:
 
-1. 先明确论文主线
-2. 再搭三级标题骨架
-3. 再按章节职责推进正文
-4. 再补图表与占位
-5. 最后写摘要、结论和收尾部分
-6. 编译并检查版面
-7. 做整本论文终检并清理残留占位
+1. clarify the thesis storyline
+2. build the three-level outline
+3. assign responsibilities to each chapter
+4. confirm body page count
+5. write only the requested chapter range
+6. place figures, tables, and placeholders where needed
+7. write abstract and conclusion after the body is stable
+8. compile and clean up
 
-摘要不要抢在正文主线稳定前过早定稿。
+Do not finalize the abstract before the main body is stable.
 
-## 先判断论文类型，再搭骨架
+## Decide the thesis type first
 
-不要一上来套固定模板。
+Do not force the same skeleton onto every thesis. First decide whether the work is mainly:
 
-先判断当前论文更像哪一类：
+- research-oriented
+- project-oriented
+- hybrid
 
-- 研究型：偏机理、理论、实验、仿真、参数分析
-- 项目型：偏系统、设计、实现、测试、验证
-- 混合型：前半是问题/理论/实验基础，后半是设计/实现/验证
+This decision affects the role of Chapters 2 through 5.
 
-判断完再定第二章到第五章的职责。
+## Common six-chapter backbone
 
-## 通用骨架模板
+### Chapter 1: Introduction
 
-如果用户没有给出更明确的目录主线，可以先用下面这套通用骨架：
+Typical responsibilities:
 
-### 第 1 章 绪论
+- background and significance
+- state of the art
+- gap or challenge
+- what this thesis actually does
+- thesis structure
 
-建议承担：
+### Chapter 2: Foundations / Related Work / Requirements and Constraints
 
-- 研究背景与意义
-- 国内外研究现状
-- 当前问题或难点
-- 本文工作内容
-- 论文结构安排
+Typical responsibilities:
 
-这一章要回答：
+- theoretical or technical background
+- related work
+- requirement analysis
+- constraints that shape later decisions
 
-- 为什么要研究这个问题
-- 别人已经做到什么程度
-- 还缺什么
-- 本文做了什么
-- 后文怎么展开
+### Chapter 3: Method / Platform / Overall Solution
 
-### 第 2 章 理论基础 / 相关研究 / 需求与问题分析
+Typical responsibilities:
 
-这一章根据论文类型调整：
+- overall architecture
+- platform or environment
+- module relationships
+- technical route
+- why the arrangement is reasonable
 
-- 研究型论文：更偏理论基础、机理、相关研究、关键难点
-- 项目型论文：更偏需求分析、功能边界、技术基础
-- 混合型论文：更偏“理论/现状/约束”三者结合
+### Chapter 4: Detailed Design / Implementation / Core Results
 
-这一章要回答：
+Typical responsibilities:
 
-- 后文工作建立在什么基础上
-- 哪些理论、现状、需求或约束会直接影响后文
-- 哪些问题是真正需要被解决的
+- the real technical work completed
+- key design choices
+- implementation details
+- transfer from earlier constraints into realization
 
-### 第 3 章 方法、平台、总体方案或实验条件
+### Chapter 5: Testing / Validation / Result Discussion
 
-这一章不是固定写“系统总体设计”。
+Typical responsibilities:
 
-它可以写：
+- test environment
+- test method
+- test results
+- analysis and optimization loop
 
-- 总体方案
-- 实验平台
-- 测试条件
-- 方法框架
-- 模块结构
-- 技术路线
+### Chapter 6: Conclusion and Future Work
 
-这一章要回答：
+Typical responsibilities:
 
-- 本文工作是如何组织起来的
-- 关键条件、关键平台或关键结构是什么
-- 为什么这样安排
+- what was completed
+- what value it has
+- what remains limited
+- what can be improved later
 
-### 第 4 章 设计、实现、实验结果或关键分析
+## Subsection logic
 
-这一章往往是全文核心。
+A stable subsection pattern usually follows:
 
-它可以写：
+- what the problem or object is
+- why it is difficult or constrained
+- how existing methods handle it
+- how this thesis handles it
+- what support or conclusion it provides
 
-- 关键结构设计
-- 关键实现过程
-- 参数分析
-- 仿真结果
-- 实验结果
-- 设计与结果之间的传递关系
+## Figure distribution by chapter
 
-这一章要回答：
+- Introduction: comparison figures, state-of-the-art summaries, comparison tables
+- Foundations / requirements: principle figures, classification figures, summary tables
+- Overall solution: architecture figures, composition figures, process diagrams
+- Detailed design / implementation: structure figures, timing diagrams, parameter tables
+- Testing / validation: test-flow figures, result plots, screenshots, summary tables
 
-- 你真正做了什么
-- 为什么这样做
-- 得到了什么
-- 前文条件如何传到这一章
-
-### 第 5 章 测试、验证、结果讨论或总结提升
-
-这一章根据前文决定。
-
-如果前文已经大量写了结果，这一章更适合做：
-
-- 综合验证
-- 结果讨论
-- 误差来源分析
-- 不足与改进空间
-
-如果前文偏设计实现，这一章更适合做：
-
-- 测试环境
-- 测试方法
-- 测试结果
-- 测试分析
-
-### 第 6 章 总结与展望
-
-这一章要回答：
-
-- 完成了什么
-- 价值是什么
-- 不足是什么
-- 后续可以继续做什么
-
-## 小节骨架怎么搭
-
-每个二级标题下面的三级标题，优先围绕“功能链”而不是“凑标题”来搭。
-
-更稳的思路通常是：
-
-- 对象/问题是什么
-- 为什么难
-- 现有方法怎么做
-- 本文怎么处理
-- 得到了什么支撑或结论
-
-## 摘要怎么排
-
-中文摘要默认按这五步写：
-
-1. 背景
-2. 问题
-3. 工作
-4. 结果
-5. 意义或结论
-
-英文摘要与中文摘要内容保持一致，不额外发散。
-
-## 每章常见失误
-
-### 绪论
-
-- 背景太多，落题太晚
-- 抢写后文章节细节
-- 现状只是堆材料，没有收束到问题
-
-### 第二章
-
-- 理论和现状混写，职责不清
-- 小节并列堆砌，没有递进
-
-### 第三章
-
-- 把平台或总体方案写成流水账
-- 没讲清“为什么这样搭”
-
-### 第四章
-
-- 写成说明书
-- 只写做了什么，不写为什么这样做
-- 结果和前文约束断开
-
-### 第五章
-
-- 没有真实验证支撑却硬写性能结论
-- 结果只罗列，不分析
-
-## 图表分布规则
-
-- 绪论：适合路线比较图、研究链路图、对比表
-- 理论/需求/问题分析章：适合原理图、分类图、逻辑图、总结表
-- 平台/总体方案章：适合结构图、流程图、组成图、架构图
-- 设计/实现/结果章：适合关键结构图、时序图、流程图、结果图、参数表
-- 测试/验证章：适合测试流程图、测试结果图、典型截图、统计表
-
-不要为了整齐而每一节都强塞图片。
+Do not force a figure into every subsection.
